@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нейроагроном - Панель управления</title>
+    <link rel="stylesheet" href="responsive.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #4CAF50;
+            --dark-green: #388E3C;
+            --light-green-bg: #f1f8e9;
+            --text-dark: #333;
+            --text-light: #fff;
+            --border-color: #e0e0e0;
+            --font-family: 'Montserrat', sans-serif;
+            --status-ok: #4CAF50;
+            --status-warn: #FFC107;
+            --status-danger: #F44336;
+        }
+
+        body {
+            font-family: var(--font-family);
+            margin: 0;
+            background-color: #f9fdf8;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* --- Header --- */
+        .site-header {
+            background-color: var(--primary-green);
+            color: var(--text-light);
+            padding: 15px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .site-header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-light);
+            text-decoration: none;
+        }
+
+        .main-nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .main-nav li {
+            margin-left: 25px;
+        }
+
+        .main-nav a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 600;
+            transition: opacity 0.3s;
+            padding: 5px 10px;
+            border-radius: 6px;
+        }
+
+        .main-nav a:hover, .main-nav a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* --- Main Content --- */
+        .main-content {
+            padding: 40px 0;
+        }
+
+        .dashboard {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tank-section {
+            flex: 3;
+            min-width: 300px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: clamp(28px, 5vw, 36px);
+            margin-bottom: 30px;
+            color: var(--dark-green);
+        }
+
+        .tank-container {
+            position: relative;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        #tank-svg {
+            width: 100%;
+            height: auto;
+        }
+        
+        #pump-pipe, #dosing-system {
+            transition: filter 0.3s ease-in-out;
+        }
+
+        .highlight {
+            filter: drop-shadow(0 0 12px #00ff00) drop-shadow(0 0 5px #ffffff);
+        }
+
+        #flow-particles {
+            visibility: hidden;
+        }
+
+        #pump-pipe.flowing #flow-particles {
+            visibility: visible;
+        }
+
+        .tank-data {
+            position: absolute;
+            color: white;
+            background-color: rgba(0, 0, 0, 0.45);
+            padding: 5px 12px;
+            border-radius: 8px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(2px);
+        }
+
+        .data-label {
+            font-size: clamp(10px, 2vw, 12px);
+            font-weight: 600;
+            opacity: 0.8;
+        }
+
+        .data-value {
+            font-size: clamp(18px, 4vw, 24px);
+            font-weight: 700;
+        }
+
+        .data-ph { top: 30%; left: 18%; transform: translate(-50%, -50%); }
+        .data-ec { top: 30%; left: 50%; transform: translate(-50%, -50%); }
+        .data-tds { top: 30%; left: 82%; transform: translate(-50%, -50%); }
+        .data-water-level { top: 70%; left: 50%; transform: translate(-50%, -50%); }
+
+        .sidebar {
+            flex: 1;
+            min-width: 280px;
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            align-self: flex-start;
+        }
+
+        .sidebar h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 20px;
+            color: var(--dark-green);
+        }
+
+        .parameter-card {
+            margin-bottom: 25px;
+        }
+        .parameter-card:last-child {
+            margin-bottom: 0;
+        }
+        .param-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .param-label { 
+            font-size: 14px; 
+            color: #666; 
+            display: flex;
+            align-items: center;
+        }
+        .param-value { font-size: 16px; font-weight: 600; }
+        
+        .gauge-container {
+            width: 100%;
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            position: relative;
+        }
+        .gauge-bar {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.5s ease-out;
+        }
+        .gauge-marker {
+            width: 2px;
+            height: 14px;
+            background-color: #333;
+            position: absolute;
+            top: -2px;
+            transform: translateX(-50%);
+            transition: left 0.5s ease-out;
+        }
+
+        .tooltip-trigger {
+            display: inline-block;
+            margin-left: 8px;
+            width: 16px;
+            height: 16px;
+            background-color: #ccc;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            font-size: 12px;
+            line-height: 16px;
+            cursor: pointer;
+            position: relative;
+        }
+        .tooltip-trigger:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: var(--font-family);
+            line-height: 1.5;
+            width: 220px;
+            text-align: left;
+            z-index: 10;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.2s;
+            pointer-events: none;
+        }
+        .tooltip-trigger::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            width: 220px;
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .info-card {
+            padding: 30px;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .info-card h2 {
+            text-align: center;
+            color: var(--dark-green);
+            margin: 0 0 25px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .stat-icon {
+            font-size: 24px;
+            margin-right: 15px;
+            width: 30px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .stat-details {
+            font-size: 16px;
+        }
+        .stat-details strong {
+            font-size: 18px;
+            color: var(--text-dark);
+        }
+        
+        .benefits-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .benefits-list li {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .benefits-list .icon {
+            margin-right: 12px;
+            color: var(--primary-green);
+            margin-top: 4px;
+            flex-shrink: 0;
+        }
+        .benefits-list div {
+            flex-grow: 1;
+        }
+
+        .log-section,
+        .info-section {
+            margin-top: 50px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .info-section {
+             padding: 30px;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        
+        .log-section h2, .info-section h2 { text-align: center; color: var(--dark-green); margin: 0 0 20px; }
+        .log-section ul { list-style: none; padding: 0; margin: 0; max-height: 200px; overflow-y: auto; font-family: 'Courier New', Courier, monospace; font-size: 14px; background-color: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .log-section li { padding: 8px 12px; border-bottom: 1px solid var(--border-color); display: flex; transition: background-color 0.3s; }
+        .log-section li:first-child { background-color: var(--light-green-bg); }
+        .log-section li:last-child { border-bottom: none; }
+        .log-time { color: #888; margin-right: 15px; flex-shrink: 0; }
+        .log-event { color: #444; }
+        .info-section p { line-height: 1.7; max-width: 800px; margin: 15px auto; text-align: center; color: #555; }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container">
+            <a href="index.html" class="logo">Нейроагроном</a>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="#">Документация</a></li>
+                    <li><a href="control.html">Управление</a></li>
+                    <li><a href="charts.html">Графики</a></li>
+                    <li><a href="#" class="active">Журнал событий</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="dashboard">
+                <div class="tank-section">
+                    <h1>Ваш умный помощник для городской фермы</h1>
+                    <div class="tank-container">
+                        <svg id="tank-svg" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="tankBodyGradient" x1="0%" y1="0%" x2="100%" y2="0%"> <stop offset="0%" style="stop-color:#1E88E5;" /> <stop offset="10%" style="stop-color:#2196F3;" /> <stop offset="90%" style="stop-color:#2196F3;" /> <stop offset="100%" style="stop-color:#1E88E5;" /> </linearGradient>
+                                <linearGradient id="ribGradient" x1="0%" y1="0%" x2="100%" y2="0%"> <stop offset="0%" style="stop-color:#1565C0;" /> <stop offset="50%" style="stop-color:#1976D2;" /> <stop offset="100%" style="stop-color:#1565C0;" /> </linearGradient>
+                                <linearGradient id="blackPipeGradient" x1="0%" y1="0%" x2="100%" y2="0%"> <stop offset="0%" style="stop-color:#212121;"/> <stop offset="50%" style="stop-color:#424242;"/> <stop offset="100%" style="stop-color:#212121;"/> </linearGradient>
+                                <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%"> <feGaussianBlur in="SourceAlpha" stdDeviation="3"/> <feOffset dx="2" dy="4" result="offsetblur"/> <feComponentTransfer> <feFuncA type="linear" slope="0.5"/> </feComponentTransfer> <feMerge> <feMergeNode/> <feMergeNode in="SourceGraphic"/> </feMerge> </filter>
+                                <path id="flow-path" d="M 50 400 V 310 H 25 V 115" fill="none" stroke="none"/>
+                            </defs>
+                            
+                            <g filter="url(#dropShadow)">
+                                <path d="M50,150 Q50,100 100,100 L700,100 Q750,100 750,150 L750,400 Q750,450 700,450 L100,450 Q50,450 50,400 Z" fill="url(#tankBodyGradient)"/>
+                                <g id="pump-pipe">
+                                    <path d="M50,325 v-30 h-40 v-180 h30 v150 h10 z" fill="url(#blackPipeGradient)"/>
+                                    <g id="flow-particles">
+                                        <circle cx="0" cy="0" r="4" fill="white" opacity="0.7"> <animateMotion dur="3s" repeatCount="indefinite" rotate="auto"> <mpath xlink:href="#flow-path"/> </animateMotion> </circle>
+                                        <circle cx="0" cy="0" r="3" fill="#BBDEFB" opacity="0.8"> <animateMotion dur="3s" begin="0.75s" repeatCount="indefinite" rotate="auto"> <mpath xlink:href="#flow-path"/> </animateMotion> </circle>
+                                         <circle cx="0" cy="0" r="4" fill="white" opacity="0.6"> <animateMotion dur="3s" begin="1.5s" repeatCount="indefinite" rotate="auto"> <mpath xlink:href="#flow-path"/> </animateMotion> </circle>
+                                    </g>
+                                </g>
+                                <path d="M180,100 L220,100 220,450 180,450 Z" fill="url(#ribGradient)" />
+                                <path d="M380,100 L420,100 420,450 380,450 Z" fill="url(#ribGradient)" />
+                                <path d="M580,100 L620,100 620,450 580,450 Z" fill="url(#ribGradient)" />
+                                <path d="M100,100 L150,100 Q170,100 170,80 L170,60 80,60 80,80 Q80,100 100,100 Z" fill="#1E88E5"/>
+                                <path d="M650,100 L700,100 Q720,100 720,80 L720,60 630,60 630,80 Q630,100 650,100 Z" fill="#1E88E5"/>
+                                <g id="dosing-system" transform="translate(530, 10)">
+                                    <g transform="translate(0, 20)"> <rect x="0" y="0" width="60" height="50" fill="#BDBDBD" stroke="#757575" stroke-width="1.5" rx="3"/> <rect x="5" y="15" width="50" height="30" fill="#BBDEFB" opacity="0.8"/> <path d="M30,50 v55" stroke="#424242" stroke-width="8" /> </g>
+                                    <g transform="translate(70, 20)"> <rect x="0" y="0" width="60" height="50" fill="#BDBDBD" stroke="#757575" stroke-width="1.5" rx="3"/> <rect x="5" y="10" width="50" height="35" fill="#C8E6C9" opacity="0.8"/> <path d="M30,50 v55" stroke="#424242" stroke-width="8" /> </g>
+                                    <g transform="translate(140, 20)"> <rect x="0" y="0" width="60" height="50" fill="#BDBDBD" stroke="#757575" stroke-width="1.5" rx="3"/> <rect x="5" y="20" width="50" height="25" fill="#FFECB3" opacity="0.8"/> <path d="M30,50 v55" stroke="#424242" stroke-width="8" /> </g>
+                                    <path d="M60,45 h10" stroke="#424242" stroke-width="6" /> <path d="M130,45 h10" stroke="#424242" stroke-width="6" />
+                                </g>
+                                <ellipse cx="400" cy="100" rx="100" ry="35" fill="#212121"/>
+                                <ellipse cx="400" cy="98" rx="95" ry="32" fill="#303030"/>
+                                <rect x="395" y="65" width="10" height="20" fill="#E53935" rx="2"/>
+                            </g>
+                        </svg>
+
+                        <div class="tank-data data-ph"> <span class="data-label">pH</span> <span class="data-value" id="tank-val-ph">7.1</span> </div>
+                        <div class="tank-data data-ec"> <span class="data-label">EC</span> <span class="data-value" id="tank-val-ec">1.9</span> </div>
+                        <div class="tank-data data-tds"> <span class="data-label">TDS</span> <span class="data-value" id="tank-val-tds">950</span> </div>
+                        <div class="tank-data data-water-level"> <span class="data-label">Уровень</span> <span class="data-value" id="tank-val-water-level">85%</span> </div>
+                    </div>
+                </div>
+                <aside class="sidebar">
+                    <h2>Текущие показатели</h2>
+                    <div class="parameter-card"> 
+                        <div class="param-header"> 
+                            <span class="param-label">pH <span class="tooltip-trigger" data-tooltip="Кислотно-щелочной баланс раствора. Оптимально для большинства растений: 6.0-7.0">?</span></span> 
+                            <span class="param-value" id="sidebar-val-ph">7.1</span> 
+                        </div> 
+                        <div class="gauge-container"> <div class="gauge-marker" id="gauge-marker-ph"></div> </div> 
+                    </div>
+                    <div class="parameter-card"> 
+                        <div class="param-header"> 
+                            <span class="param-label">EC (мСм/см) <span class="tooltip-trigger" data-tooltip="Электропроводность. Показывает концентрацию солей в растворе. Оптимально: 1.5-2.2">?</span></span> 
+                            <span class="param-value" id="sidebar-val-ec">1.9</span> 
+                        </div> 
+                        <div class="gauge-container"> <div class="gauge-bar" id="gauge-bar-ec"></div> </div> 
+                    </div>
+                    <div class="parameter-card"> 
+                        <div class="param-header"> 
+                            <span class="param-label">TDS (ppm) <span class="tooltip-trigger" data-tooltip="Общее количество растворенных твердых веществ. Альтернативный способ измерить концентрацию. Оптимально: 700-1100">?</span></span> 
+                            <span class="param-value" id="sidebar-val-tds">950</span> 
+                        </div> 
+                        <div class="gauge-container"> <div class="gauge-bar" id="gauge-bar-tds"></div> </div> 
+                    </div>
+                    <div class="parameter-card"> <div class="param-header"> <span class="param-label">Уровень воды</span> <span class="param-value" id="sidebar-val-water-level">85%</span> </div> <div class="gauge-container"> <div class="gauge-bar" id="gauge-bar-water-level"></div> </div> </div>
+                    <div class="parameter-card"> <div class="param-header"> <span class="param-label">Температура воды (°C)</span> <span class="param-value" id="sidebar-val-temp">23.5</span> </div> <div class="gauge-container"> <div class="gauge-bar" id="gauge-bar-temp"></div> </div> </div>
+                </aside>
+            </div>
+            
+            <div class="info-grid">
+                <div class="info-card">
+                    <h2>Аналитика и Прогнозы</h2>
+                    <div class="stat-item">
+                        <span class="stat-icon">💧</span>
+                        <div class="stat-details">Расход воды за сутки: <strong id="analytics-water">5.2 л</strong></div>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-icon">🌿</span>
+                        <div class="stat-details">Расход нутриентов: <strong id="analytics-nutrients">28 мл/сутки</strong></div>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-icon">🔋</span>
+                        <div class="stat-details">Запасов хватит на: <strong id="analytics-forecast">14 дней</strong></div>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <h2>Почему это выгодно?</h2>
+                    <ul class="benefits-list">
+                        <li>
+                            <span class="icon">✔️</span>
+                            <div><strong>Экономия до 30% ресурсов</strong> за счет точного дозирования воды и питательных веществ по требованию.</div>
+                        </li>
+                        <li>
+                            <span class="icon">✔️</span>
+                            <div><strong>Повышение урожайности до 25%</strong> благодаря стабильно идеальным условиям для роста.</div>
+                        </li>
+                        <li>
+                            <span class="icon">✔️</span>
+                            <div><strong>Снижение трудозатрат на 90%</strong>. Система автоматически выполняет рутинные проверки и корректировки.</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="log-section"> <h2>Журнал Событий</h2> <ul id="log-list"></ul> </div>
+            
+            <div class="info-section"> 
+                <h2>Принцип работы Нейроагронома</h2> 
+                <p> Система оснащена интеллектуальным модулем анализа и дозирования. Раз в час встроенная камера фотографирует растения, и ИИ проводит анализ для определения их состояния и потребностей в питательных веществах. </p> 
+                <p> Одновременно анализируется состав воды в баке. На основе этих данных ИИ отдает команду модулю, который с высокой точностью дозирует необходимые компоненты из отдельных емкостей прямо в бак, поддерживая идеальный баланс для здорового роста. </p> 
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            let simData = {
+                ph: 7.1, ec: 1.9, tds: 950, waterLevel: 85,
+                temp: 23.5,
+                analytics: {
+                    water: 5.2,
+                    nutrients: 28,
+                    forecast: 14
+                }
+            };
+
+            const elements = {
+                tank: { ph: document.getElementById('tank-val-ph'), ec: document.getElementById('tank-val-ec'), tds: document.getElementById('tank-val-tds'), waterLevel: document.getElementById('tank-val-water-level'), },
+                sidebar: { ph: document.getElementById('sidebar-val-ph'), ec: document.getElementById('sidebar-val-ec'), tds: document.getElementById('sidebar-val-tds'), waterLevel: document.getElementById('sidebar-val-water-level'), temp: document.getElementById('sidebar-val-temp'), },
+                gauges: { phMarker: document.getElementById('gauge-marker-ph'), ecBar: document.getElementById('gauge-bar-ec'), tdsBar: document.getElementById('gauge-bar-tds'), waterBar: document.getElementById('gauge-bar-water-level'), tempBar: document.getElementById('gauge-bar-temp'), },
+                svg: { pumpPipe: document.getElementById('pump-pipe'), dosingSystem: document.getElementById('dosing-system') },
+                analytics: { water: document.getElementById('analytics-water'), nutrients: document.getElementById('analytics-nutrients'), forecast: document.getElementById('analytics-forecast') }
+            };
+            
+            function getStatusColor(value, okRange, warnRange) {
+                if (value >= okRange[0] && value <= okRange[1]) return 'var(--status-ok)';
+                if (value >= warnRange[0] && value <= warnRange[1]) return 'var(--status-warn)';
+                return 'var(--status-danger)';
+            }
+
+            function updateDisplay() {
+                // Update text
+                elements.tank.ph.textContent = simData.ph.toFixed(1);
+                elements.tank.ec.textContent = simData.ec.toFixed(1);
+                elements.tank.tds.textContent = Math.round(simData.tds);
+                elements.tank.waterLevel.textContent = `${Math.round(simData.waterLevel)}%`;
+                elements.sidebar.ph.textContent = simData.ph.toFixed(1);
+                elements.sidebar.ec.textContent = simData.ec.toFixed(1);
+                elements.sidebar.tds.textContent = Math.round(simData.tds);
+                elements.sidebar.waterLevel.textContent = `${Math.round(simData.waterLevel)}%`;
+                elements.sidebar.temp.textContent = simData.temp.toFixed(1);
+                elements.analytics.water.textContent = `${simData.analytics.water.toFixed(1)} л`;
+                elements.analytics.nutrients.textContent = `${Math.round(simData.analytics.nutrients)} мл/сутки`;
+                elements.analytics.forecast.textContent = `${simData.analytics.forecast} дней`;
+
+                // Update gauges
+                const phPercent = ((simData.ph - 5) / (9 - 5)) * 100;
+                elements.gauges.phMarker.style.left = `${phPercent}%`;
+                elements.gauges.phMarker.style.backgroundColor = getStatusColor(simData.ph, [6.0, 7.0], [5.5, 7.5]);
+                const ecPercent = ((simData.ec - 0) / (3 - 0)) * 100;
+                elements.gauges.ecBar.style.width = `${ecPercent}%`;
+                elements.gauges.ecBar.style.backgroundColor = getStatusColor(simData.ec, [1.5, 2.2], [1.2, 2.5]);
+                const tdsPercent = ((simData.tds - 0) / (1500 - 0)) * 100;
+                elements.gauges.tdsBar.style.width = `${tdsPercent}%`;
+                elements.gauges.tdsBar.style.backgroundColor = getStatusColor(simData.tds, [700, 1100], [500, 1300]);
+                elements.gauges.waterBar.style.width = `${simData.waterLevel}%`;
+                elements.gauges.waterBar.style.backgroundColor = getStatusColor(simData.waterLevel, [30, 100], [15, 30]);
+                const tempPercent = ((simData.temp - 15) / (30-15)) * 100;
+                elements.gauges.tempBar.style.width = `${tempPercent}%`;
+                elements.gauges.tempBar.style.backgroundColor = getStatusColor(simData.temp, [20, 25], [18, 27]);
+            }
+
+            function simulateDataUpdate() {
+                simData.ph += (Math.random() - 0.5) * 0.1;
+                simData.ec += (Math.random() - 0.5) * 0.05;
+                simData.tds += (Math.random() - 0.5) * 10;
+                simData.temp += (Math.random() - 0.5) * 0.1;
+                simData.analytics.water += (Math.random() - 0.5) * 0.1;
+                simData.analytics.nutrients += (Math.random() - 0.5) * 0.5;
+                updateDisplay();
+            }
+            
+            const logList = document.getElementById('log-list');
+            const logEvents = [
+                { text: "Проведен фотоанализ. Состояние: 99%.", action: null },
+                { text: "ИИ добавил 10 мл раствора 'Азот+'.", action: () => triggerHighlight(elements.svg.dosingSystem, 3000) },
+                { text: "Температура воды стабильна.", action: null },
+                { text: "Насос полива активирован на 1 минуту.", action: () => triggerFlow(elements.svg.pumpPipe, 4000) },
+                { text: "EC скорректирован. Новое значение: 1.8.", action: () => triggerHighlight(elements.svg.dosingSystem, 3000) }
+            ];
+
+            function triggerHighlight(element, duration) {
+                element.classList.add('highlight');
+                setTimeout(() => element.classList.remove('highlight'), duration);
+            }
+
+            function triggerFlow(element, duration) {
+                element.classList.add('flowing');
+                setTimeout(() => element.classList.remove('flowing'), duration);
+            }
+
+            function addLogEntry() {
+                if(logList.querySelector('li:first-child')) {
+                   logList.querySelector('li:first-child').style.backgroundColor = 'transparent';
+                }
+                const eventData = logEvents[Math.floor(Math.random() * logEvents.length)];
+                if (eventData.action) {
+                    eventData.action();
+                }
+                const newLogItem = document.createElement('li');
+                const timeSpan = document.createElement('span');
+                const eventSpan = document.createElement('span');
+                const now = new Date();
+                timeSpan.className = 'log-time';
+                timeSpan.textContent = now.toTimeString().split(' ')[0];
+                eventSpan.className = 'log-event';
+                eventSpan.textContent = eventData.text;
+                newLogItem.appendChild(timeSpan);
+                newLogItem.appendChild(eventSpan);
+                logList.prepend(newLogItem);
+                if (logList.children.length > 20) {
+                    logList.lastChild.remove();
+                }
+            }
+
+            updateDisplay();
+            setInterval(simulateDataUpdate, 2500);
+            setInterval(addLogEntry, 5000);
+
+        });
+    </script>
+</body>
+</html>
+

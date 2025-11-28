@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нейроагроном - Управление</title>
+    <link rel="stylesheet" href="responsive.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #4CAF50;
+            --dark-green: #388E3C;
+            --light-green-bg: #f1f8e9;
+            --text-dark: #333;
+            --text-light: #fff;
+            --border-color: #e0e0e0;
+            --font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            margin: 0;
+            background-color: #f9fdf8;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* --- Header --- */
+        .site-header {
+            background-color: var(--primary-green);
+            color: var(--text-light);
+            padding: 15px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .site-header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-light);
+            text-decoration: none;
+        }
+
+        .main-nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .main-nav li {
+            margin-left: 25px;
+        }
+
+        .main-nav a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 600;
+            transition: opacity 0.3s;
+            padding: 5px 10px;
+            border-radius: 6px;
+        }
+        
+        .main-nav a.active, .main-nav a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* --- Main Content --- */
+        .main-content {
+            padding: 40px 0;
+        }
+
+        h1 {
+            font-size: clamp(28px, 5vw, 36px);
+            margin-bottom: 30px;
+            color: var(--dark-green);
+            text-align: center;
+        }
+        
+        /* --- Control Page Specifics --- */
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            background-color: #e8f5e9;
+            border-radius: 30px;
+            padding: 5px;
+            margin-bottom: 40px;
+        }
+
+        .mode-selector button {
+            flex: 1;
+            background-color: transparent;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: var(--font-family);
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--dark-green);
+            transition: all 0.3s ease;
+        }
+
+        .mode-selector button.active {
+            background-color: var(--primary-green);
+            color: var(--text-light);
+            box-shadow: 0 4px 10px rgba(76, 175, 80, 0.4);
+        }
+
+        .control-panel {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .mode-content {
+            display: none;
+        }
+
+        .mode-content.active {
+            display: block;
+        }
+
+        .mode-content h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        /* Automatic Mode */
+        .status-display {
+            text-align: center;
+            padding: 20px;
+        }
+        .status-display .icon {
+            font-size: 48px;
+            color: var(--primary-green);
+        }
+        .status-display h3 {
+            font-size: 24px;
+            margin: 15px 0 10px;
+        }
+        .status-display p {
+            color: #666;
+            max-width: 400px;
+            margin: 0 auto 20px;
+        }
+        .target-params {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .param-box {
+            background-color: var(--light-green-bg);
+            padding: 15px 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
+        }
+        .param-box .label {
+            color: #555;
+        }
+        .param-box .value {
+            font-weight: 700;
+            color: var(--dark-green);
+            margin-left: 8px; /* Added space */
+        }
+
+        /* Manual & Scheduled Mode */
+        .manual-readings {
+            display: flex;
+            justify-content: space-around;
+            gap: 15px;
+            background-color: #fafafa;
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        .reading-box {
+            text-align: center;
+        }
+        .reading-box .label {
+            font-size: 14px;
+            color: #666;
+        }
+        .reading-box .value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            align-items: stretch; /* Makes cards in a row equal height */
+        }
+        
+        .control-card {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center; /* Center content vertically */
+        }
+        .control-card h3 {
+            margin-top: 0;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .action-button {
+            width: 100%;
+            background-color: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .action-button:hover {
+            opacity: 0.85;
+        }
+        .action-button:active {
+            transform: translateY(1px);
+        }
+        
+        .action-button svg {
+            width: 1em;
+            height: 1em;
+        }
+
+        .nutrient-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .nutrient-grid .action-button {
+            padding: 10px 5px;
+            font-size: 14px;
+            height: 50px;
+        }
+
+
+        .input-group {
+            margin-top: 15px;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #555;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            box-sizing: border-box;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container">
+            <a href="index.html" class="logo">Нейроагроном</a>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="#">Документация</a></li>
+                    <li><a href="control.html" class="active">Управление</a></li>
+                    <li><a href="charts.html">Графики</a></li>
+                    <li><a href="#">Журнал событий</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <h1>Панель Управления</h1>
+
+            <div class="mode-selector">
+                <button class="active" data-mode="auto">Автоматический</button>
+                <button data-mode="manual">Ручной</button>
+                <button data-mode="schedule">По расписанию</button>
+            </div>
+
+            <div class="control-panel">
+                <!-- Auto Mode Content -->
+                <div id="auto-mode" class="mode-content active">
+                    <div class="status-display">
+                        <div class="icon">🤖</div>
+                        <h3>Система в Автоматическом Режиме</h3>
+                        <p>Нейроагроном полностью контролирует все параметры, чтобы обеспечить оптимальные условия для роста.</p>
+                        <div class="target-params">
+                            <div class="param-box"><span class="label">Целевой pH</span><span class="value">6.5</span></div>
+                            <div class="param-box"><span class="label">Целевой EC</span><span class="value">1.9</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manual Mode Content -->
+                <div id="manual-mode" class="mode-content">
+                    <h2>Ручное управление</h2>
+                    <div class="manual-readings">
+                        <div class="reading-box">
+                            <div class="label">Текущий pH</div>
+                            <div class="value" id="manual-ph">7.0</div>
+                        </div>
+                        <div class="reading-box">
+                            <div class="label">Текущий EC</div>
+                            <div class="value" id="manual-ec">1.8</div>
+                        </div>
+                         <div class="reading-box">
+                            <div class="label">Текущий TDS</div>
+                            <div class="value" id="manual-tds">900</div>
+                        </div>
+                    </div>
+                    <div class="control-grid">
+                        <div class="control-card">
+                            <h3>Насос полива</h3>
+                            <div>
+                                <button id="pump-activate-btn" class="action-button">Активировать</button>
+                                <button id="pump-deactivate-btn" class="action-button" style="background-color: #E53935; display: none;">Отключить</button>
+                            </div>
+                        </div>
+                        <div class="control-card">
+                            <h3>Коррекция pH</h3>
+                            <div>
+                                <button class="action-button" data-action="ph-up" style="background-color: #66BB6A; margin-bottom: 10px;">
+                                    Повысить pH
+                                    <svg viewBox="0 0 12 9" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M6 0L12 9H0L6 0Z"/></svg>
+                                </button>
+                                <button class="action-button" data-action="ph-down" style="background-color: #43A047;">
+                                    Уменьшить pH
+                                    <svg viewBox="0 0 12 9" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M0 0L12 0L6 9Z"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="control-card">
+                            <h3>Нутриенты</h3>
+                            <div class="nutrient-grid">
+                                <button class="action-button" data-action="nutrient">Нутриент 1</button>
+                                <button class="action-button" data-action="nutrient">Нутриент 2</button>
+                                <button class="action-button" data-action="nutrient">Нутриент 3</button>
+                                <button class="action-button" data-action="nutrient">Нутриент 4</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Schedule Mode Content -->
+                <div id="schedule-mode" class="mode-content">
+                    <h2>Управление по расписанию</h2>
+                    <div class="control-grid">
+                        <div class="control-card">
+                            <h3>График полива</h3>
+                            <p>Система будет активировать насос в заданное время.</p>
+                            <div class="input-group">
+                                <label for="schedule-pump">Интервал (в часах)</label>
+                                <input type="number" id="schedule-pump" value="4">
+                            </div>
+                        </div>
+                         <div class="control-card">
+                            <h3>Фотоанализ</h3>
+                            <p>Как часто ИИ должен делать снимок для анализа растений.</p>
+                            <div class="input-group">
+                                <label for="schedule-photo">Интервал (в часах)</label>
+                                <input type="number" id="schedule-photo" value="1">
+                            </div>
+                        </div>
+                        <div class="control-card">
+                            <h3>Целевые показатели</h3>
+                            <p>ИИ будет поддерживать эти параметры автоматически.</p>
+                             <div class="input-group">
+                                <label for="schedule-ph">Целевой pH</label>
+                                <input type="number" step="0.1" id="schedule-ph" value="6.5">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const modeButtons = document.querySelectorAll('.mode-selector button');
+            const modeContents = document.querySelectorAll('.mode-content');
+            const pumpActivateBtn = document.getElementById('pump-activate-btn');
+            const pumpDeactivateBtn = document.getElementById('pump-deactivate-btn');
+
+            // --- Simulation Data ---
+            let manualData = {
+                ph: 7.0,
+                ec: 1.8,
+                tds: 900
+            };
+
+            const manualReadingElements = {
+                ph: document.getElementById('manual-ph'),
+                ec: document.getElementById('manual-ec'),
+                tds: document.getElementById('manual-tds')
+            };
+
+            function updateManualReadings() {
+                manualReadingElements.ph.textContent = manualData.ph.toFixed(1);
+                manualReadingElements.ec.textContent = manualData.ec.toFixed(1);
+                manualReadingElements.tds.textContent = Math.round(manualData.tds);
+            }
+            
+            // --- Event Listeners ---
+
+            // Switch between modes
+            modeButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    modeButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    const activeMode = button.dataset.mode;
+                    modeContents.forEach(content => {
+                        content.classList.toggle('active', content.id === `${activeMode}-mode`);
+                    });
+                });
+            });
+
+            // Pump control logic
+            pumpActivateBtn.addEventListener('click', () => {
+                pumpActivateBtn.style.display = 'none';
+                pumpDeactivateBtn.style.display = 'flex';
+            });
+
+            pumpDeactivateBtn.addEventListener('click', () => {
+                pumpDeactivateBtn.style.display = 'none';
+                pumpActivateBtn.style.display = 'flex';
+            });
+
+            // Manual controls logic
+            document.querySelectorAll('.action-button[data-action]').forEach(button => {
+                button.addEventListener('click', () => {
+                    const action = button.dataset.action;
+                    if (action === 'ph-up') {
+                        manualData.ph += 0.1;
+                    } else if (action === 'ph-down') {
+                        manualData.ph -= 0.1;
+                    } else if (action === 'nutrient') {
+                        manualData.ec += 0.1;
+                        manualData.tds += 50;
+                    }
+                    updateManualReadings();
+                });
+            });
+            
+            // Initial render
+            updateManualReadings();
+        });
+    </script>
+</body>
+</html>
+

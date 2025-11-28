@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нейроагроном - Графики</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="responsive.css">
+    <style>
+        :root {
+            --primary-green: #4CAF50;
+            --dark-green: #388E3C;
+            --light-green-bg: #f1f8e9;
+            --text-dark: #333;
+            --text-light: #fff;
+            --border-color: #e0e0e0;
+            --font-family: 'Montserrat', sans-serif;
+            --chart-ok-bg: rgba(76, 175, 80, 0.1);
+        }
+
+        body {
+            font-family: var(--font-family);
+            margin: 0;
+            background-color: #f9fdf8;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* --- Header --- */
+        .site-header {
+            background-color: var(--primary-green);
+            color: var(--text-light);
+            padding: 15px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .site-header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-light);
+            text-decoration: none;
+        }
+
+        .main-nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .main-nav li {
+            margin-left: 25px;
+        }
+
+        .main-nav a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.2s;
+            padding: 5px 10px;
+            border-radius: 6px;
+        }
+        
+        .main-nav a.active, .main-nav a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* --- Main Content --- */
+        .main-content {
+            padding: 40px 0;
+        }
+
+        h1 {
+            font-size: clamp(28px, 5vw, 36px);
+            margin-bottom: 30px;
+            color: var(--dark-green);
+            text-align: center;
+        }
+        
+        /* --- Chart Page Specifics --- */
+        .time-filter {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .time-filter button {
+            background-color: #fff;
+            border: 1px solid var(--border-color);
+            padding: 10px 20px;
+            margin: 0 5px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: var(--font-family);
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .time-filter button:hover {
+            background-color: var(--light-green-bg);
+            border-color: var(--primary-green);
+        }
+
+        .time-filter button.active {
+            background-color: var(--primary-green);
+            color: var(--text-light);
+            border-color: var(--primary-green);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+        }
+        
+        .chart-card {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container">
+            <a href="index.html" class="logo">Нейроагроном</a>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="#">Документация</a></li>
+                    <li><a href="control.html">Управление</a></li>
+                    <li><a href="charts.html" class="active">Графики</a></li>
+                    <li><a href="#">Журнал событий</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <h1>Аналитика и Графики</h1>
+
+            <div class="time-filter">
+                <button class="active" data-period="24h">24 часа</button>
+                <button data-period="7d">7 дней</button>
+                <button data-period="30d">30 дней</button>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <canvas id="phChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <canvas id="ecChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <canvas id="tdsChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <canvas id="tempChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+             // Custom Annotation Plugin Registration
+            const annotationPlugin = {
+                id: 'annotation',
+                beforeDraw(chart, args, options) {
+                    if (!options || !options.annotations) {
+                        return;
+                    }
+                    const { ctx, chartArea: { top, bottom, left, right }, scales: { y } } = chart;
+                    ctx.save();
+                    
+                    for(const [key, annotation] of Object.entries(options.annotations)) {
+                        if (annotation.type === 'box') {
+                            const yMinPixel = y.getPixelForValue(annotation.yMin);
+                            const yMaxPixel = y.getPixelForValue(annotation.yMax);
+
+                            ctx.fillStyle = annotation.backgroundColor || 'rgba(0,0,0,0.1)';
+                            ctx.strokeStyle = annotation.borderColor || 'rgba(0,0,0,0.3)';
+                            ctx.lineWidth = annotation.borderWidth || 1;
+
+                            ctx.fillRect(left, Math.min(yMinPixel, yMaxPixel), right - left, Math.abs(yMaxPixel - yMinPixel));
+                            ctx.strokeRect(left, Math.min(yMinPixel, yMaxPixel), right - left, Math.abs(yMaxPixel - yMinPixel));
+                        }
+                    }
+                    ctx.restore();
+                }
+            };
+            Chart.register(annotationPlugin);
+
+            const chartConfigs = {
+                ph: {
+                    canvas: document.getElementById('phChart').getContext('2d'),
+                    title: 'Динамика pH',
+                    borderColor: '#2196F3',
+                    min: 5, max: 9,
+                    okMin: 6.0, okMax: 7.0
+                },
+                ec: {
+                    canvas: document.getElementById('ecChart').getContext('2d'),
+                    title: 'Динамика EC (мСм/см)',
+                    borderColor: '#FFC107',
+                    min: 0, max: 3,
+                    okMin: 1.5, okMax: 2.2
+                },
+                tds: {
+                    canvas: document.getElementById('tdsChart').getContext('2d'),
+                    title: 'Динамика TDS (ppm)',
+                    borderColor: '#9C27B0',
+                    min: 0, max: 1500,
+                    okMin: 700, okMax: 1100
+                },
+                temp: {
+                    canvas: document.getElementById('tempChart').getContext('2d'),
+                    title: 'Температура воды (°C)',
+                    borderColor: '#F44336',
+                    min: 15, max: 30,
+                    okMin: 20, okMax: 25
+                }
+            };
+
+            let charts = {};
+
+            // --- Data Generation ---
+            function generateData(period) {
+                const now = new Date();
+                let labels = [];
+                let dataPoints = {};
+                Object.keys(chartConfigs).forEach(key => dataPoints[key] = []);
+
+                let numPoints, timeStep;
+                if (period === '24h') { numPoints = 24; timeStep = 60 * 60 * 1000; } // hours
+                else if (period === '7d') { numPoints = 28; timeStep = 6 * 60 * 60 * 1000; } // 4 points per day
+                else if (period === '30d') { numPoints = 30; timeStep = 24 * 60 * 60 * 1000; } // days
+                
+                let currentValues = { ph: 6.5, ec: 1.8, tds: 900, temp: 23 };
+
+                for (let i = numPoints; i > 0; i--) {
+                    const date = new Date(now.getTime() - i * timeStep);
+                    labels.push(date);
+
+                    currentValues.ph += (Math.random() - 0.5) * 0.2;
+                    if (currentValues.ph < 5.5 || currentValues.ph > 8) currentValues.ph = 6.8;
+
+                    currentValues.ec += (Math.random() - 0.5) * 0.1;
+                    if (currentValues.ec < 1.0 || currentValues.ec > 2.8) currentValues.ec = 1.9;
+
+                    currentValues.tds += (Math.random() - 0.5) * 50;
+                     if (currentValues.tds < 500 || currentValues.tds > 1300) currentValues.tds = 950;
+
+                    currentValues.temp += (Math.random() - 0.5) * 0.5;
+                    if (currentValues.temp < 18 || currentValues.temp > 27) currentValues.temp = 24;
+
+                    Object.keys(currentValues).forEach(key => dataPoints[key].push(currentValues[key]));
+                }
+                return { labels, dataPoints };
+            }
+
+            // --- Chart Creation ---
+            function createChart(config, labels, data) {
+                return new Chart(config.canvas, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: config.title,
+                            data: data,
+                            borderColor: config.borderColor,
+                            backgroundColor: config.borderColor + '33',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 0,
+                            pointHoverRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            title: { display: true, text: config.title, font: { size: 16 } },
+                            legend: { display: false },
+                            annotation: {
+                                annotations: {
+                                    box1: {
+                                        type: 'box',
+                                        yMin: config.okMin,
+                                        yMax: config.okMax,
+                                        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                                        borderColor: 'rgba(76, 175, 80, 0.3)',
+                                        borderWidth: 1
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                type: 'time',
+                                time: {
+                                    tooltipFormat: 'dd MMM, HH:mm'
+                                },
+                                grid: { display: false }
+                            },
+                            y: {
+                                beginAtZero: false,
+                                min: config.min,
+                                max: config.max,
+                                grid: { color: '#f0f0f0' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            function updateAllCharts(period) {
+                const { labels, dataPoints } = generateData(period);
+                
+                Object.keys(charts).forEach(key => {
+                    charts[key].data.labels = labels;
+                    charts[key].data.datasets[0].data = dataPoints[key];
+                    charts[key].update();
+                });
+            }
+            
+            // --- Initialization ---
+            const initialData = generateData('24h');
+            Object.keys(chartConfigs).forEach(key => {
+                charts[key] = createChart(chartConfigs[key], initialData.labels, initialData.dataPoints[key]);
+            });
+
+            // --- Event Listeners ---
+            const filterButtons = document.querySelectorAll('.time-filter button');
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    updateAllCharts(button.dataset.period);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+
